@@ -11,6 +11,7 @@ import { useState, useEffect } from 'react'
 import './App.css'
 
 const supabaseUrl = 'https://wqfnsvwdsrwdwaktshxq.supabase.co/rest/v1/sensor_data'
+const ledUrl = 'https://wqfnsvwdsrwdwaktshxq.supabase.co/rest/v1/led_control'
 const supabaseKey = 'sb_publishable_zuD2o8pT51lMDOjv70wMdA_RqAru3IU'
 
 type SensorData = {
@@ -21,6 +22,18 @@ type SensorData = {
 
 function App() {
   const [data, setData] = useState<SensorData[]>([])
+  
+  async function setLED(state: boolean) {
+    await fetch(ledUrl + '?id=eq.1', {
+      method: 'PATCH',
+      headers: {
+        apikey: supabaseKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ led: state })
+    })
+  }
+
 
   async function getData() {
     const response = await fetch(
@@ -119,6 +132,16 @@ function App() {
           </table>
         </div>
       </section>
+      <h2>LED制御</h2>
+
+      <button onClick={() => setLED(true)}>
+        LED ON
+      </button>
+
+      <button onClick={() => setLED(false)}>
+        LED OFF
+      </button>
+
     </div>
   )
 }
